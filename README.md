@@ -10,7 +10,6 @@
 |---|---|---|
 | DATABASE_URL | Yes | Supabase Session pooler URI |
 | ADMIN_PASSWORD | Yes | Choose a long one |
-| GOOGLE_TRANSLATE_API_KEY | For languages | Google Cloud: enable billing and Cloud Translation API, create a key restricted to that API, set a budget alert |
 | RESEND_API_KEY | For email alerts | resend.com, sign up with kunal@quorumvault.org |
 | ALERT_FROM | No | Sender on a domain verified in Resend |
 | GA_ID | No | Google Analytics measurement ID (G-...) |
@@ -20,4 +19,4 @@
 PORT is set by Railway.
 
 ## Limits
-Demos are simulated and their screens stay in English, as do form error messages and the admin page. Other pages are machine translated.
+Demos are simulated. Translations are in lang.js and cover the menu, homepage opening and contact form; other text is still English.
