@@ -1,4 +1,4 @@
-# Bodhio: go live
+# BodhIO: go live
 
 1. **Supabase:** create a project (Mumbai region). Click Connect, copy the **Session pooler** URI and put your database password in place of `[YOUR-PASSWORD]` (letters and numbers avoid errors). The leads table is created automatically, with row level security on.
 2. **GitHub:** upload all unzipped files to a private repository.
