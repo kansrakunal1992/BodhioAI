@@ -1,18 +1,21 @@
 (()=>{const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let src=location.pathname+location.search+' | from '+(document.referrer||'direct');
-try{const f=sessionStorage.getItem('src');if(f)src=f;else sessionStorage.setItem('src',src)}catch{}
-const h=document.querySelector('[name=source]');if(h&&!h.value)h.value=src.slice(0,500);
+const qs=new URLSearchParams(location.search),utm=new URLSearchParams();
+for(const k of ['source','medium','campaign','content','term']){const v=qs.get('utm_'+k);if(v)utm.set('utm_'+k,v.slice(0,150))}
+let ref='';try{const r=new URL(document.referrer);if(r.host!==location.host)ref=r.origin+r.pathname}catch{}
+let att={...Object.fromEntries(utm),landing_page:location.pathname+(utm+''?'?'+utm:''),referrer:ref};
+try{const old=JSON.parse(sessionStorage.getItem('attr'));if(old&&(old.utm_source||old.utm_campaign||!(utm+'')))att=old;else sessionStorage.setItem('attr',JSON.stringify(att))}catch{}
+const h=document.querySelector('[name=source]');if(h&&!h.value)h.value=JSON.stringify(att);
 const $=s=>document.querySelector(s);
 $('#lang').onchange=e=>{document.cookie=`lang=${e.target.value};path=/;max-age=31536000;samesite=lax`;location.reload()};
 const {ga,px}=document.body.dataset;let on=false;
 const track=(n,p={})=>{if(!on)return;if(ga)gtag('event',n,p);if(px)fbq(['PageView','ViewContent','Lead','Contact'].includes(n)?'track':'trackCustom',n,p)};
 const load=u=>{const t=document.createElement('script');t.async=true;t.src=u;document.head.append(t)};
 function start(){on=true;if(ga){window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',ga);load('https://www.googletagmanager.com/gtag/js?id='+ga)}
-if(px){const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};f.queue=[];f.loaded=true;f.version='2.0';window._fbq=f;load('https://connect.facebook.net/en_US/fbevents.js');fbq('init',px)}
-if(px)track('PageView');if(/^\/(solutions|demos)/.test(location.pathname))track('ViewContent');if($('[data-lead]'))track('Lead');if($('#demo'))track('DemoStart')}
+if(px){const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};f.queue=[];f.loaded=true;f.version='2.0';window._fbq=f;load('https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,px);fbq('init',px)}
+if(px)fbq('track','PageView');if(/^\/(solutions|demos|for)\//.test(location.pathname))track('ViewContent',{content_name:location.pathname});const L=$('[data-lead]');if(L){if(ga)gtag('event','Lead');if(px)fbq('track','Lead',{},{eventID:L.dataset.lead});L.removeAttribute('data-lead')}if($('#demo'))track('DemoStart')}
 if((ga||px)&&!location.pathname.startsWith('/admin')){let c;try{c=localStorage.consent}catch{}
-if(c==='yes')start();else if(!c){const d=document.createElement('div');d.className='note';const w=s=>(window.TR||{})[s]||s;d.innerHTML=`${w('Allow analytics cookies?')} <button data-c="yes">${w('Accept')}</button> <button data-c="no">${w('Decline')}</button>`;d.onclick=e=>{const v=e.target.dataset.c;if(!v)return;try{localStorage.consent=v}catch{}d.remove();if(v==='yes')start()};document.body.prepend(d)}}
-document.addEventListener('click',e=>{if(e.target.closest('a[href^="tel:"],a[href^="mailto:"]'))track('Contact');if(e.target.closest('#demo button'))track('DemoEngagement',{demo:location.pathname})});
+if(c==='yes')start();else if(!c){const d=document.createElement('div');d.className='note';const w=s=>(window.TR||{})[s]||s;d.innerHTML=`${w('Allow analytics cookies?')} <button class="btn" data-c="yes">${w('Accept')}</button> <button class="btn alt" data-c="no">${w('Decline')}</button>`;d.onclick=e=>{const v=e.target.dataset.c;if(!v)return;try{localStorage.consent=v}catch{}d.remove();if(v==='yes')start()};document.body.prepend(d)}}
+document.addEventListener('click',e=>{if(e.target.closest('main a.btn[href="/contact"],a[href^="tel:"],a[href^="mailto:"]'))track('Contact');if(e.target.closest('#demo button'))track('DemoEngagement',{demo:location.pathname})});
 const el=document.getElementById('demo');if(!el)return;
 const TR=window.TR||{},tx=s=>TR[s]||s;
 new MutationObserver(()=>{const w=document.createTreeWalker(el,4);let n;while(n=w.nextNode())if(TR[n.nodeValue]&&n.parentElement.tagName!=='TEXTAREA')n.nodeValue=TR[n.nodeValue];el.querySelectorAll('[placeholder]').forEach(x=>{if(TR[x.placeholder])x.placeholder=TR[x.placeholder]})}).observe(el,{childList:true,subtree:true});
@@ -62,3 +65,4 @@ el.addEventListener('change',e=>{const t=e.target;if(t.id==='filter'){filter=t.v
 el.addEventListener('click',e=>{if(e.target.id==='reset'){data=seed();draw()}const a=e.target.dataset.a;if(a){const d=data[e.target.closest('[data-i]').dataset.i];if(a==='esc')d.log.push('Escalated to owner');else{d.g=a;d.log.push(a,'Requester notified (simulated)')}list()}});
 draw()})();
 document.addEventListener('click',e=>{if(!e.target.closest('[data-cookie]'))return;e.preventDefault();try{localStorage.removeItem('consent')}catch{}for(const c of document.cookie.split(';')){const n=c.split('=')[0].trim();if(/^_(ga|gid|fb)/.test(n))for(const d of ['',';domain=.'+location.hostname])document.cookie=n+'=;path=/;max-age=0'+d}location.reload()});
+const cf=document.querySelector('form[action="/contact"]');if(cf){const b=cf.querySelector('button');cf.addEventListener('submit',()=>{b.disabled=true});addEventListener('pageshow',()=>{b.disabled=false})}
