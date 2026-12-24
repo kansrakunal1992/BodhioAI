@@ -16,6 +16,10 @@ if(px)fbq('track','PageView');if(/^\/(solutions|demos|for)\//.test(location.path
 if((ga||px)&&!location.pathname.startsWith('/admin')){let c;try{c=localStorage.consent}catch{}
 if(c==='yes')start();else if(!c){const d=document.createElement('div');d.className='note';const w=s=>(window.TR||{})[s]||s;d.innerHTML=`${w('Allow analytics cookies?')} <button class="btn" data-c="yes">${w('Accept')}</button> <button class="btn alt" data-c="no">${w('Decline')}</button>`;d.onclick=e=>{const v=e.target.dataset.c;if(!v)return;try{localStorage.consent=v}catch{}d.remove();if(v==='yes')start()};document.body.prepend(d)}}
 document.addEventListener('click',e=>{if(e.target.closest('main a.btn[href="/contact"],a[href^="tel:"],a[href^="mailto:"]'))track('Contact');if(e.target.closest('#demo button'))track('DemoEngagement',{demo:location.pathname})});
+document.querySelectorAll('video[data-video]').forEach(v=>{const b=v.parentNode.querySelector('.play'),p={video_name:v.dataset.video};let seen=false;b.hidden=false;
+b.onclick=()=>{v.focus();v.play().catch(()=>{})};
+v.onplay=()=>{b.hidden=true;document.querySelectorAll('video').forEach(o=>o!==v&&o.pause());if(!seen){seen=true;track('video_start',p)}};
+v.onended=()=>track('video_complete',p)});
 const el=document.getElementById('demo');if(!el)return;
 const TR=window.TR||{},tx=s=>TR[s]||s;
 new MutationObserver(()=>{const w=document.createTreeWalker(el,4);let n;while(n=w.nextNode())if(TR[n.nodeValue]&&n.parentElement.tagName!=='TEXTAREA')n.nodeValue=TR[n.nodeValue];el.querySelectorAll('[placeholder]').forEach(x=>{if(TR[x.placeholder])x.placeholder=TR[x.placeholder]})}).observe(el,{childList:true,subtree:true});
